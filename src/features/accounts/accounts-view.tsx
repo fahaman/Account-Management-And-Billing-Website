@@ -676,7 +676,7 @@ export function AccountsView() {
       {/* New Account Modal */}
       {isAccountModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-card border rounded-lg max-w-md w-full p-6 shadow-xl">
+          <div className="bg-card border rounded-lg max-w-md w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold mb-4">Create New Ledger Account</h3>
             <form onSubmit={handleCreateAccount} className="space-y-4">
               <div>
@@ -763,7 +763,7 @@ export function AccountsView() {
       {/* Edit Account Modal */}
       {editingAccount && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-card border rounded-lg max-w-md w-full p-6 shadow-xl">
+          <div className="bg-card border rounded-lg max-w-md w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold mb-4">Edit Account Details</h3>
             <form onSubmit={handleUpdateAccount} className="space-y-4">
               <div>

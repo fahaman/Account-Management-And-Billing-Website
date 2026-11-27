@@ -541,7 +541,7 @@ export function InventoryView() {
       {/* Stock Adjust Modal */}
       {isStockAdjustOpen && adjustTargetProduct && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-card border rounded-lg max-w-md w-full p-6 shadow-xl">
+          <div className="bg-card border rounded-lg max-w-md w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-bold mb-2">Adjust Stock Quantity</h3>
             <p className="text-xs text-muted-foreground mb-4">
               Adjusting stock for <strong className="text-foreground">{adjustTargetProduct.name}</strong> (Current: {adjustTargetProduct.stockQuantity} {adjustTargetProduct.unit})

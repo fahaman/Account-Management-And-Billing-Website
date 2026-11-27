@@ -1557,3 +1557,129 @@
   padding: 24px 36px 48px;
 }
 
+/* ==========================================================================
+   Multi-Device Responsive & Compatibility Enhancements (Mobile, Tablet, Desktop)
+   ========================================================================== */
+
+/* Touch & Mobile device foundation */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  min-width: 320px;
+}
+
+/* Safe area insets for iPhone notch and home indicator */
+.main-shell {
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+.topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Delivery Invoice Sheet & Voucher across Mobile & Tablet */
+.delivery-invoice-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.delivery-note-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 8px;
+  box-sizing: border-box;
+}
+
+/* Mobile & Tablet Breakpoints */
+@media (max-width: 768px) {
+  .invoices-list-page,
+  .inventory-page-root,
+  .accounts-page-root {
+    padding: 16px 12px 32px;
+  }
+
+  .page-content {
+    padding: 16px 12px 28px !important;
+  }
+
+  .topbar {
+    padding: 0 16px;
+    height: 60px;
+  }
+
+  /* Delivery Note physical voucher scroll wrapper on smartphones */
+  .delivery-note-sheet {
+    min-width: 620px; /* Protect exact Tech Bay physical slip structure from crumpling */
+    margin: 0 auto;
+  }
+
+  .invoice-action-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .invoice-action-bar button {
+    flex: 1 1 auto;
+  }
+
+  /* Form and Dialog Optimization for Mobile Keyboards */
+  .modal-dialog-content,
+  [role="dialog"] > div {
+    max-height: 90vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Tables horizontal touch scrolling */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  thead, tbody, tr {
+    min-width: 600px;
+  }
+
+  /* Mobile Touch Targets (Accessibility standard) */
+  button,
+  .btn,
+  select,
+  input[type="button"],
+  input[type="submit"] {
+    min-height: 38px;
+  }
+}
+
+/* Tablet / iPad Landscape / Small Laptops */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .sidebar {
+    width: 220px;
+  }
+
+  .main-shell {
+    margin-left: 220px;
+  }
+
+  .page-content {
+    padding: 24px 24px 36px;
+  }
+
+  .invoices-list-page,
+  .inventory-page-root,
+  .accounts-page-root {
+    padding: 20px 24px 36px;
+  }
+}
+
+
