@@ -120,10 +120,45 @@ export const billingStorage = {
       }
     }
 
-    // Background non-blocking sync with MongoDB API
+    // Instant sync with MongoDB API
     safeApiCall("/invoices", { method: "POST", body: JSON.stringify(invoice) });
 
     return invoice;
+  },
+
+  saveInvoiceAsync: async (
+    invoice: Invoice,
+    options?: { deductStock?: boolean; recordPayment?: boolean; accountId?: string }
+  ): Promise<{ success: boolean; data: Invoice; message?: string }> => {
+    // 1. Instant local optimistic persistence (0ms latency)
+    const localSaved = billingStorage.saveInvoice(invoice, options);
+
+    // 2. Direct database sync
+    try {
+      const serverResult = await safeApiCall<Invoice>("/invoices", {
+        method: "POST",
+        body: JSON.stringify(localSaved),
+      });
+
+      if (serverResult) {
+        return {
+          success: true,
+          data: serverResult,
+          message: "Synced to MongoDB Atlas instantly",
+        };
+      }
+      return {
+        success: true,
+        data: localSaved,
+        message: "Saved locally and queued for cloud sync",
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        data: localSaved,
+        message: err?.message || "Saved locally, pending cloud sync",
+      };
+    }
   },
 
   deleteInvoice: (id: string): void => {

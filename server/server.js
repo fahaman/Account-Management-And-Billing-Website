@@ -188,13 +188,31 @@ app.get("/api/v1/invoices", async (req, res) => {
   }
 });
 
+// Create or Update Invoice (Upsert by invoiceNumber)
 app.post("/api/v1/invoices", async (req, res) => {
   try {
-    const invoice = new Invoice(req.body);
-    await invoice.save();
+    const invoiceData = req.body;
+    const invNum = invoiceData.invoiceNumber;
+    if (!invNum) {
+      return res.status(400).json({ success: false, message: "Invoice number is required" });
+    }
 
-    // Deduct stock for items in invoice
-    if (invoice.items && invoice.items.length > 0) {
+    const existing = await Invoice.findOne({ invoiceNumber: invNum });
+    const isNew = !existing;
+
+    invoiceData.updatedAt = new Date().toISOString();
+    if (isNew && !invoiceData.createdAt) {
+      invoiceData.createdAt = new Date().toISOString();
+    }
+
+    const invoice = await Invoice.findOneAndUpdate(
+      { invoiceNumber: invNum },
+      { $set: invoiceData },
+      { upsert: true, new: true, runValidators: true }
+    );
+
+    // If new invoice, deduct stock for items
+    if (isNew && invoice.items && invoice.items.length > 0) {
       for (const item of invoice.items) {
         if (item.quantity > 0) {
           const product = await Product.findOne({
@@ -211,8 +229,8 @@ app.post("/api/v1/invoices", async (req, res) => {
       }
     }
 
-    // If paid, record transaction into Cash/Bank
-    if (invoice.status === "paid") {
+    // If paid and new, record debit transaction into Cash/Bank
+    if (isNew && invoice.status === "paid") {
       const cashAccount = await Account.findOne({ accountId: "acc-cash" });
       if (cashAccount) {
         cashAccount.currentBalance += invoice.totalOrderAmount;
@@ -235,7 +253,31 @@ app.post("/api/v1/invoices", async (req, res) => {
       }
     }
 
-    res.status(201).json({ success: true, data: invoice });
+    res.status(200).json({
+      success: true,
+      data: invoice,
+      message: `Invoice #${invoice.invoiceNumber} updated in MongoDB Atlas successfully`,
+    });
+  } catch (err) {
+    console.error("Error saving invoice:", err);
+    res.status(400).json({ success: false, message: err.message });
+  }
+});
+
+// Update Invoice via PUT
+app.put("/api/v1/invoices/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const updateData = { ...req.body, updatedAt: new Date().toISOString() };
+    const invoice = await Invoice.findOneAndUpdate(
+      { $or: [{ _id: mongoose.isValidObjectId(id) ? id : null }, { invoiceNumber: id }] },
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
+    if (!invoice) {
+      return res.status(404).json({ success: false, message: "Invoice not found" });
+    }
+    res.json({ success: true, data: invoice, message: "Invoice updated in MongoDB Atlas" });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
   }
@@ -264,9 +306,15 @@ app.get("/api/v1/products", async (req, res) => {
 
 app.post("/api/v1/products", async (req, res) => {
   try {
-    const product = new Product(req.body);
-    await product.save();
-    res.status(201).json({ success: true, data: product });
+    const productData = req.body;
+    productData.updatedAt = new Date().toISOString();
+
+    const product = await Product.findOneAndUpdate(
+      { sku: productData.sku },
+      { $set: productData },
+      { upsert: true, new: true, runValidators: true }
+    );
+    res.status(200).json({ success: true, data: product });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
   }

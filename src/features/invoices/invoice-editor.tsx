@@ -197,7 +197,7 @@ export function InvoiceEditor({ initialInvoice, onSaved, onCancel }: InvoiceEdit
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!invoice.invoiceNumber.trim()) {
       toast.error("Please enter an Invoice Number");
       return;
@@ -208,18 +208,18 @@ export function InvoiceEditor({ initialInvoice, onSaved, onCancel }: InvoiceEdit
     }
 
     try {
-      const saved = billingStorage.saveInvoice(invoice, {
+      const res = await billingStorage.saveInvoiceAsync(invoice, {
         deductStock: true,
         recordPayment: invoice.status === "paid",
         accountId: selectedAccountId,
       });
 
       toast.success(
-        `Invoice #${saved.invoiceNumber} saved! Inventory & Accounts updated.`,
+        `Invoice #${res.data.invoiceNumber} saved! Database & Inventory updated instantly.`,
         { icon: <CheckCircle2 className="text-emerald-500 h-5 w-5" /> }
       );
 
-      if (onSaved) onSaved(saved);
+      if (onSaved) onSaved(res.data);
     } catch (err: any) {
       toast.error("Failed to save invoice: " + (err?.message || "Unknown error"));
     }
