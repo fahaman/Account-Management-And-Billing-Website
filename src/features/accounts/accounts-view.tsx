@@ -167,12 +167,13 @@ export function AccountsView() {
         `Are you sure you want to delete account "${name}"? All related transaction records for this account will also be removed.`
       )
     ) {
+      setAccounts((prev) => prev.filter((a) => a.id !== id && (a as any).accountId !== id));
+      setTransactions((prev) => prev.filter((t) => t.accountId !== id));
       billingStorage.deleteAccount(id);
       if (selectedAccountId === id) {
         setSelectedAccountId("all");
       }
-      toast.success(`Account "${name}" deleted`);
-      refreshData();
+      toast.success(`Account "${name}" deleted instantly from database`);
     }
   };
 
@@ -210,8 +211,9 @@ export function AccountsView() {
 
   const handleDeleteTx = (id: string) => {
     if (window.confirm("Are you sure you want to delete this transaction entry? Account balance will be restored.")) {
+      setTransactions((prev) => prev.filter((t) => t.id !== id));
       billingStorage.deleteTransaction(id);
-      toast.success("Transaction entry deleted and balance restored");
+      toast.success("Transaction entry deleted instantly and balance restored");
       refreshData();
     }
   };

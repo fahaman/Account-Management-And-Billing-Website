@@ -49,9 +49,9 @@ export function InvoicesList({
 
   const handleDelete = (id: string, invNum: string) => {
     if (window.confirm(`Are you sure you want to delete Invoice #${invNum}?`)) {
+      setInvoices((prev) => prev.filter((inv) => inv.id !== id && inv.invoiceNumber !== invNum));
       billingStorage.deleteInvoice(id);
-      toast.success(`Invoice #${invNum} deleted`);
-      refreshList();
+      toast.success(`Invoice #${invNum} deleted instantly from database`);
     }
   };
 

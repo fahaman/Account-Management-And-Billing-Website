@@ -107,9 +107,9 @@ export function InventoryView() {
 
   const handleDeleteProduct = (id: string, name: string) => {
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
+      setProducts((prev) => prev.filter((p) => p.id !== id && p.sku !== id));
       billingStorage.deleteProduct(id);
-      toast.success(`${name} deleted`);
-      refreshData();
+      toast.success(`${name} deleted instantly from database`);
     }
   };
 

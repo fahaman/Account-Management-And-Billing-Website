@@ -208,7 +208,7 @@ export const billingStorage = {
     const all = billingStorage.getProducts();
     setStored(
       STORAGE_KEYS.PRODUCTS,
-      all.filter((p) => p.id !== id),
+      all.filter((p) => p.id !== id && p.sku !== id),
     );
     safeApiCall(`/products/${encodeURIComponent(id)}`, { method: "DELETE" });
   },
@@ -286,7 +286,7 @@ export const billingStorage = {
     const all = billingStorage.getAccounts();
     setStored(
       STORAGE_KEYS.ACCOUNTS,
-      all.filter((a) => a.id !== id),
+      all.filter((a) => a.id !== id && (a as any).accountId !== id),
     );
     const allTx = billingStorage.getTransactions();
     setStored(
@@ -351,10 +351,10 @@ export const billingStorage = {
         safeApiCall<Account[]>("/accounts"),
         safeApiCall<Transaction[]>("/transactions"),
       ]);
-      if (invs && invs.length > 0) setStored(STORAGE_KEYS.INVOICES, invs);
-      if (prods && prods.length > 0) setStored(STORAGE_KEYS.PRODUCTS, prods);
-      if (accs && accs.length > 0) setStored(STORAGE_KEYS.ACCOUNTS, accs);
-      if (txs && txs.length > 0) setStored(STORAGE_KEYS.TRANSACTIONS, txs);
+      if (Array.isArray(invs)) setStored(STORAGE_KEYS.INVOICES, invs);
+      if (Array.isArray(prods)) setStored(STORAGE_KEYS.PRODUCTS, prods);
+      if (Array.isArray(accs)) setStored(STORAGE_KEYS.ACCOUNTS, accs);
+      if (Array.isArray(txs)) setStored(STORAGE_KEYS.TRANSACTIONS, txs);
     } catch (err) {
       console.warn("Background sync skipped", err);
     }

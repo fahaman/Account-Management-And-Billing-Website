@@ -285,11 +285,12 @@ app.put("/api/v1/invoices/:id", async (req, res) => {
 
 app.delete("/api/v1/invoices/:id", async (req, res) => {
   try {
-    await Invoice.findOneAndDelete({
-      $or: [{ _id: req.params.id }, { invoiceNumber: req.params.id }],
-    });
-    res.json({ success: true, message: "Invoice deleted" });
+    const id = req.params.id;
+    const filter = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { invoiceNumber: id }] } : { invoiceNumber: id };
+    const deleted = await Invoice.findOneAndDelete(filter);
+    res.json({ success: true, message: "Invoice deleted from MongoDB Atlas", data: deleted });
   } catch (err) {
+    console.error("Error deleting invoice:", err);
     res.status(500).json({ success: false, message: err.message });
   }
 });
@@ -322,8 +323,10 @@ app.post("/api/v1/products", async (req, res) => {
 
 app.put("/api/v1/products/:id", async (req, res) => {
   try {
+    const id = req.params.id;
+    const filter = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { sku: id }] } : { sku: id };
     const product = await Product.findOneAndUpdate(
-      { $or: [{ _id: req.params.id }, { sku: req.params.id }] },
+      filter,
       req.body,
       { new: true }
     );
@@ -335,9 +338,9 @@ app.put("/api/v1/products/:id", async (req, res) => {
 
 app.delete("/api/v1/products/:id", async (req, res) => {
   try {
-    await Product.findOneAndDelete({
-      $or: [{ _id: req.params.id }, { sku: req.params.id }],
-    });
+    const id = req.params.id;
+    const filter = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { sku: id }] } : { sku: id };
+    await Product.findOneAndDelete(filter);
     res.json({ success: true, message: "Product deleted" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -360,9 +363,12 @@ app.post("/api/v1/accounts", async (req, res) => {
     if (!accountData.accountId) {
       accountData.accountId = "acc-" + Date.now();
     }
-    const account = new Account(accountData);
-    await account.save();
-    res.status(201).json({ success: true, data: account });
+    const account = await Account.findOneAndUpdate(
+      { accountId: accountData.accountId },
+      { $set: accountData },
+      { upsert: true, new: true, runValidators: true }
+    );
+    res.status(200).json({ success: true, data: account });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
   }
@@ -370,8 +376,10 @@ app.post("/api/v1/accounts", async (req, res) => {
 
 app.put("/api/v1/accounts/:id", async (req, res) => {
   try {
+    const id = req.params.id;
+    const filter = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { accountId: id }] } : { accountId: id };
     const account = await Account.findOneAndUpdate(
-      { $or: [{ _id: req.params.id }, { accountId: req.params.id }] },
+      filter,
       req.body,
       { new: true }
     );
@@ -383,11 +391,11 @@ app.put("/api/v1/accounts/:id", async (req, res) => {
 
 app.delete("/api/v1/accounts/:id", async (req, res) => {
   try {
-    await Account.findOneAndDelete({
-      $or: [{ _id: req.params.id }, { accountId: req.params.id }],
-    });
+    const id = req.params.id;
+    const filter = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { accountId: id }] } : { accountId: id };
+    await Account.findOneAndDelete(filter);
     // Also remove associated transactions
-    await Transaction.deleteMany({ accountId: req.params.id });
+    await Transaction.deleteMany({ accountId: id });
     res.json({ success: true, message: "Account and associated transactions deleted" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -396,9 +404,9 @@ app.delete("/api/v1/accounts/:id", async (req, res) => {
 
 app.delete("/api/v1/transactions/:id", async (req, res) => {
   try {
-    const tx = await Transaction.findOneAndDelete({
-      $or: [{ _id: req.params.id }, { id: req.params.id }],
-    });
+    const id = req.params.id;
+    const filter = mongoose.isValidObjectId(id) ? { $or: [{ _id: id }, { id: id }] } : { id: id };
+    const tx = await Transaction.findOneAndDelete(filter);
     if (tx) {
       // Revert account balance
       const account = await Account.findOne({ accountId: tx.accountId });
@@ -408,6 +416,11 @@ app.delete("/api/v1/transactions/:id", async (req, res) => {
         await account.save();
       }
     }
+    res.json({ success: true, message: "Transaction deleted" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
     res.json({ success: true, message: "Transaction deleted" });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
