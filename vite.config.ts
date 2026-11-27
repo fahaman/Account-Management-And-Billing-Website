@@ -13,7 +13,13 @@ export default defineConfig(({ command }) => ({
     react(),
     tailwindcss(),
     tsconfigPaths(),
-    ...(command === "build" ? [nitro({ defaultPreset: "node-server" })] : []),
+    ...(command === "build"
+      ? [
+          nitro({
+            defaultPreset: process.env.VERCEL ? "vercel" : (process.env.NITRO_PRESET || "node-server"),
+          }),
+        ]
+      : []),
   ],
   resolve: {
     alias: {
