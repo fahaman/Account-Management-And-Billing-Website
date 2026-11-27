@@ -421,11 +421,6 @@ app.delete("/api/v1/transactions/:id", async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 });
-    res.json({ success: true, message: "Transaction deleted" });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
 
 app.get("/api/v1/transactions", async (req, res) => {
   try {
