@@ -406,6 +406,22 @@ app.post("/api/v1/transactions", async (req, res) => {
 });
 
 // -------------------------------------------------------------
+// Health Check Endpoint (Render & Uptime Monitoring)
+// -------------------------------------------------------------
+app.get("/", (req, res) => {
+  res.send("Billing & Delivery Note API is running.");
+});
+
+app.get("/api/v1/health", (req, res) => {
+  const isConnected = mongoose.connection.readyState === 1;
+  res.json({
+    status: isConnected ? "connected" : "database_disconnected",
+    database: isConnected ? "MongoDB Atlas Connected" : "Connecting / IP Whitelist required",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// -------------------------------------------------------------
 // Connect to MongoDB & Start Server
 // -------------------------------------------------------------
 if (!MONGODB_URI) {
@@ -413,25 +429,26 @@ if (!MONGODB_URI) {
   process.exit(1);
 }
 
+// Start HTTP server immediately so cloud platforms (Render, Railway) bind PORT
+const server = app.listen(PORT, () => {
+  console.log(`🚀 Billing API Backend running on port ${PORT} (http://localhost:${PORT}/api/v1)`);
+});
+
+// Connect to MongoDB Atlas
 mongoose
   .connect(MONGODB_URI, {
     maxPoolSize: 10,
     serverSelectionTimeoutMS: 8000,
   })
-  .then(async () => {
-    console.log("Connected securely to MongoDB Atlas!");
-    app.listen(PORT, () => {
-      console.log(`Billing API Backend listening on http://localhost:${PORT}/api/v1`);
-    });
+  .then(() => {
+    console.log("✅ Successfully connected to MongoDB Atlas!");
   })
   .catch((err) => {
     console.error("\n❌ Failed to connect to MongoDB Atlas:", err.message);
-    if (err.message.includes("bad auth") || err.message.includes("authentication failed")) {
-      console.error("\n👉 Action Needed: MongoDB Authentication Failed.");
-      console.error("   1. Open MongoDB Atlas (https://cloud.mongodb.com).");
-      console.error("   2. Go to 'Database Access' in the left sidebar.");
-      console.error("   3. Find 'azureboy2345_db_user' and click 'Edit' -> 'Edit Password'.");
-      console.error("   4. Reset/verify your password, click 'Update User'.");
-      console.error("   5. Update MONGODB_URI in server/.env with your new password.\n");
-    }
+    console.error("\n👉 Action Required for Render Cloud Deployment:");
+    console.error("   1. Open MongoDB Atlas (https://cloud.mongodb.com).");
+    console.error("   2. In the left menu under 'Security', click 'Network Access'.");
+    console.error("   3. Click '+ Add IP Address'.");
+    console.error("   4. Click 'ALLOW ACCESS FROM ANYWHERE' (adds 0.0.0.0/0).");
+    console.error("   5. Click 'Confirm'. (This allows cloud providers like Render to connect).\n");
   });
