@@ -105,11 +105,11 @@ export function InventoryView() {
     refreshData();
   };
 
-  const handleDeleteProduct = (id: string, name: string) => {
+  const handleDeleteProduct = (id: string, name: string, sku?: string) => {
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      setProducts((prev) => prev.filter((p) => p.id !== id && p.sku !== id));
-      billingStorage.deleteProduct(id);
-      toast.success(`${name} deleted instantly from database`);
+      setProducts((prev) => prev.filter((p) => p.id !== id && p.sku !== id && (sku ? p.sku !== sku : true)));
+      billingStorage.deleteProduct(id, sku);
+      toast.success(`${name} deleted permanently from database`);
     }
   };
 
@@ -348,12 +348,12 @@ export function InventoryView() {
                             >
                               <Edit2 className="h-3.5 w-3.5" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                              onClick={() => handleDeleteProduct(p.id, p.name)}
-                            >
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                                onClick={() => handleDeleteProduct(p.id, p.name, p.sku)}
+                              >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
                           </div>

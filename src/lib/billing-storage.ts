@@ -161,13 +161,20 @@ export const billingStorage = {
     }
   },
 
-  deleteInvoice: (id: string): void => {
+  deleteInvoice: (id: string, invoiceNumber?: string): void => {
     const all = billingStorage.getInvoices();
     setStored(
       STORAGE_KEYS.INVOICES,
-      all.filter((inv) => inv.id !== id && inv.invoiceNumber !== id),
+      all.filter((inv) => inv.id !== id && inv.invoiceNumber !== id && (invoiceNumber ? inv.invoiceNumber !== invoiceNumber : true)),
     );
-    safeApiCall(`/invoices/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+    const targets = new Set<string>();
+    if (invoiceNumber) targets.add(invoiceNumber);
+    if (id) targets.add(id);
+
+    targets.forEach((key) => {
+      safeApiCall(`/invoices/${encodeURIComponent(key)}`, { method: "DELETE" });
+    });
   },
 
   // Products & Inventory
@@ -204,13 +211,20 @@ export const billingStorage = {
     return product;
   },
 
-  deleteProduct: (id: string): void => {
+  deleteProduct: (id: string, sku?: string): void => {
     const all = billingStorage.getProducts();
     setStored(
       STORAGE_KEYS.PRODUCTS,
-      all.filter((p) => p.id !== id && p.sku !== id),
+      all.filter((p) => p.id !== id && p.sku !== id && (sku ? p.sku !== sku : true)),
     );
-    safeApiCall(`/products/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+    const targets = new Set<string>();
+    if (sku) targets.add(sku);
+    if (id) targets.add(id);
+
+    targets.forEach((key) => {
+      safeApiCall(`/products/${encodeURIComponent(key)}`, { method: "DELETE" });
+    });
   },
 
   adjustStock: (productId: string, deltaQuantity: number, type: "in" | "out" | "adjustment", notes?: string, refId?: string): void => {

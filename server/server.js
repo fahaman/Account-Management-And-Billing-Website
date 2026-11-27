@@ -20,6 +20,7 @@ app.use(express.json({ limit: "10mb" }));
 
 const InvoiceSchema = new mongoose.Schema(
   {
+    id: { type: String, index: true },
     invoiceNumber: { type: String, required: true, unique: true, index: true },
     invoiceDate: { type: String, required: true },
     type: { type: String, default: "delivery_note" },
@@ -61,6 +62,7 @@ const InvoiceSchema = new mongoose.Schema(
 
 const ProductSchema = new mongoose.Schema(
   {
+    id: { type: String, index: true },
     sku: { type: String, required: true, unique: true, index: true },
     name: { type: String, required: true },
     description: { type: String, default: "" },
